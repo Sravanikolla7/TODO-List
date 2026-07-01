@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login + Todo App</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+    background-image: url(todo);
+      font-family: 'Segoe UI', sans-serif;
+    
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* Login Page */
+   .login-box,.todo-box {
+      background: rgb(55, 37, 88);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 450px;
+    }
+   .login-box h2,.todo-box h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #bce14e;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover { background: #5568d3; }
+   .error { color: red; font-size: 14px; margin-top: 8px; text-align: center; }
+
+    /* Todo App */
+   .todo-box { display: none; max-width: 500px; }
+   .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+   .logout-btn {
+      width: auto;
+      padding: 8px 15px;
+      background: #e74c3c;
+      font-size: 14px;
+      margin: 0;
+    }
+   .logout-btn:hover { background: #c0392b; }
+
+   .add-task {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+   .add-task input { margin: 0; }
+   .add-task button { width: auto; padding: 12px 20px; margin: 0; }
+
+    ul { list-style: none; }
+    li {
+      background: #f8f9fa;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    li.completed span { text-decoration: line-through; color: #888; }
+    li span { flex: 1; cursor: pointer; }
+   .btn-group { display: flex; gap: 5px; }
+   .btn-group button {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 13px;
+      margin: 0;
+    }
+   .edit-btn { background: #f39c12; }
+   .edit-btn:hover { background: #e67e22; }
+   .delete-btn { background: #e74c3c; }
+   .delete-btn:hover { background: #c0392b; }
+   .user-info { font-size: 14px; color: #666; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Page -->
+  <div class="login-box" id="loginBox">
+    <h2>🔐 Login to Todo App</h2>
+    <input type="text" id="username" placeholder="Username: admin">
+    <input type="password" id="password" placeholder="Password: 1234">
+    <button onclick="login(alert('Welcome'))">Login</button>
+    <p class="error" id="errorMsg"></p>
+  </div>
+  
+
+  <!-- Todo App -->
+  <div class="todo-box" id="todoBox">
+    <div class="header">
+      <div>
+        <h2>📝 My Tasks</h2>
+        <p class="user-info">Welcome, <span id="userDisplay"></span></p>
+      </div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+    <div class="add-task">
+      <input type="text" id="taskInput" placeholder="Add new task...">
+      <button onclick="addTask()">Add</button>
+    </div>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    // Dummy Login Credentials
+    const USER = "sravani";
+    const PASS = "2000";
+
+    // Check if already logged in
+    window.onload = function() {
+      if(localStorage.getItem("isLoggedIn") === "true") {
+        showTodoApp();
+        loadTasks();
+      }
+    }
+
+    // Login Function
+    function login() {
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      const errorMsg = document.getElementById("errorMsg");
+
+      if(username === USER && password === PASS) {
+        localStorage.setItem("isLoggedIn", "true");
+        localStorage.setItem("currentUser", username);
+        showTodoApp();
+        loadTasks();
+        errorMsg.textContent = "";
+      } else {
+        errorMsg.textContent = "Wrong username or password! Try admin / 1234";
+      }
+    }
+
+    // Show Todo App
+    function showTodoApp() {
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("todoBox").style.display = "block";
+      document.getElementById("userDisplay").textContent = localStorage.getItem("currentUser");
+    }
+
+    // Logout Function
+    function logout() {
+      localStorage.removeItem("isLoggedIn");
+      localStorage.removeItem("currentUser");
+      document.getElementById("loginBox").style.display = "block";
+      document.getElementById("todoBox").style.display = "none";
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+    }
+
+    // Todo Functions
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function loadTasks() {
+      const taskList = document.getElementById("taskList");
+      taskList.innerHTML = "";
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        if(task.completed) li.classList.add("completed");
+
+        li.innerHTML = `
+          <span onclick="toggleComplete(${index})">${task.text}</span>
+          <div class="btn-group">
+            <button class="edit-btn" onclick="editTask(${index})">Edit</button>
+            <button class="delete-btn" onclick="deleteTask(${index})">Delete</button>
+          </div>
+        `;
+        taskList.appendChild(li);
+      });
+    }
+
+    function addTask() {
+      const taskInput = document.getElementById("taskInput");
+      const text = taskInput.value.trim();
+
+      if(text!== "") {
+        tasks.push({ text: text, completed: false });
+        saveTasks();
+        loadTasks();
+        taskInput.value = "";
+      }
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      loadTasks();
+    }
+
+    function editTask(index) {
+      const newText = prompt("Edit task:", tasks[index].text);
+      if(newText!== null && newText.trim()!== "") {
+        tasks[index].text = newText.trim();
+        saveTasks();
+        loadTasks();
+      }
+    }
+
+    function toggleComplete(index) {
+      tasks[index].completed =!tasks[index].completed;
+      saveTasks();
+      loadTasks();
+    }
+
+    // Enter key to add task
+    document.getElementById("taskInput").addEventListener("keypress", function(e) {
+      if(e.key === "Enter") addTask();
+    });
+  </script>
+</body>
+</html>
